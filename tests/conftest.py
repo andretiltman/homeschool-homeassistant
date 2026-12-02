@@ -12,7 +12,7 @@ URL = "https://school.test"
 KEY = "wall-key"
 
 
-def family(kate_bed: str = "Pending") -> dict:
+def family(kate_bed: str = "Pending", dogs: str = "Todo", done_by: str | None = None) -> dict:
     return {
         "date": "2026-12-02",
         "children": [
@@ -30,6 +30,32 @@ def family(kate_bed: str = "Pending") -> dict:
                 "tasks": [],
             },
         ],
+        "parents": [
+            {
+                "childId": "parent-andre", "username": None, "displayName": "Andre", "avatarKey": "fox",
+                "points": {"balance": 25, "totalEarned": 25, "level": 1, "levelFloor": 0, "nextLevelAt": 100, "streak": 1},
+                "tasks": [{"id": "job-run", "title": "Go for a run", "points": 15, "status": "Approved"}],
+            },
+        ],
+        "shared": [{"id": "job-dogs", "title": "Feed the dogs", "points": 10, "status": dogs, "doneBy": done_by}],
+    }
+
+
+def calendar() -> dict:
+    return {
+        "from": "2026-12-02",
+        "to": "2026-12-09",
+        "people": [
+            {
+                "personId": "kid-kate", "name": "Kate", "role": "Child",
+                "entries": [
+                    {"id": "lesson-1", "start": "2099-12-02T08:00:00+02:00", "end": "2099-12-02T08:45:00+02:00",
+                     "subject": "Grade 6 Maths", "title": "Fractions", "kind": "Task"},
+                ],
+            },
+            {"personId": "kid-lucy", "name": "Lucy", "role": "Child", "entries": []},
+            {"personId": "parent-andre", "name": "Andre", "role": "Parent", "entries": []},
+        ],
     }
 
 
@@ -41,6 +67,7 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 @pytest.fixture
 def homeschool(aioclient_mock: AiohttpClientMocker) -> AiohttpClientMocker:
     aioclient_mock.get(f"{URL}/api/integration/family", json=family())
+    aioclient_mock.get(f"{URL}/api/integration/calendar", json=calendar())
     return aioclient_mock
 
 

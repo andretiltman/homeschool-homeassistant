@@ -2,15 +2,20 @@
 
 Each kid's [HomeSchool](https://github.com/andretiltman) points and today's tasks in Home Assistant.
 
-For every kid, a device with:
+For every person in the family, kids and parents, a device with:
 
 | Entity | What it shows |
 |---|---|
-| `sensor.<kid>_points` | Points balance, with `level`, `streak`, `total_earned` and `next_level_at` |
-| `sensor.<kid>_tasks_left_today` | Tasks not yet ticked, with `total`, `waiting_for_parent` and `approved` |
-| `todo.<kid>_tasks` | Today's tasks as a to-do list |
+| `sensor.<name>_points` | Points balance, with `level`, `streak`, `total_earned`, `next_level_at` and `role` |
+| `sensor.<name>_tasks_left_today` | Tasks not yet ticked, with `total`, `waiting_for_parent` and `approved` |
+| `todo.<name>_tasks` | Their own tasks today |
+| `calendar.<name>_school` | Their planned lessons from HomeSchool's timetable |
 
-Ticking a task in the to-do list (a dashboard, the HA app, or Assist) sends it to HomeSchool, where it waits for a parent to approve it like a tick from the HomeSchool app. Unticking is refused: a parent undoes it in HomeSchool. Data refreshes every minute.
+And a **Family** device with `todo.family_tasks`: today's shared jobs (feed the dogs, take out the trash). Anyone can tick one; the first tick stands for everyone and the points go to whoever ticked it.
+
+Ticking a task (a dashboard, the HA app, or Assist) sends it to HomeSchool: a kid's tick waits for a parent to approve it, a parent's is approved at once. Unticking is refused: a parent undoes it in HomeSchool. Tasks and points refresh every minute, the calendars every 15 minutes.
+
+**Who is who:** a tick on the family list goes to the Home Assistant user who made it. The integration matches HA users to HomeSchool people by first name; to set it yourself, open the integration's **Configure**.
 
 ## Install
 

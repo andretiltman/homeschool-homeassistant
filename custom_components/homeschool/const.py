@@ -4,6 +4,7 @@ from datetime import timedelta
 
 DOMAIN = "homeschool"
 CONF_API_KEY = "api_key"
+CONF_PEOPLE = "people"
 UPDATE_INTERVAL = timedelta(seconds=60)
 
 STATUS_TODO = "Todo"

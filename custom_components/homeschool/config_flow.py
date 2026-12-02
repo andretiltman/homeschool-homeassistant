@@ -6,18 +6,27 @@ from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_URL
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import SelectOptionDict, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
 from .api import HomeSchoolAuthError, HomeSchoolClient, HomeSchoolError
-from .const import CONF_API_KEY, DOMAIN
+from .const import CONF_API_KEY, CONF_PEOPLE, DOMAIN
+
+NOBODY = "-"
 
 SCHEMA = vol.Schema({vol.Required(CONF_URL): str, vol.Required(CONF_API_KEY): str})
 
 
 class HomeSchoolConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        return HomeSchoolOptionsFlow()
 
     async def _check(self, url: str, key: str) -> str | None:
         try:
@@ -57,3 +66,26 @@ class HomeSchoolConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="reauth_confirm", data_schema=vol.Schema({vol.Required(CONF_API_KEY): str}), errors=errors
         )
+
+
+class HomeSchoolOptionsFlow(OptionsFlow):
+    """Who each HomeSchool person is in Home Assistant, so a tick on the family list goes to whoever made it."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        people = self.config_entry.runtime_data.data.people
+        by_name = {p.name: p.id for p in people.values()}
+        if user_input is not None:
+            chosen = {by_name[name]: user for name, user in user_input.items() if name in by_name and user != NOBODY}
+            return self.async_create_entry(data={CONF_PEOPLE: chosen})
+
+        users = [u for u in await self.hass.auth.async_get_users() if not u.system_generated and u.is_active]
+        choices = [SelectOptionDict(value=NOBODY, label="Nobody")] + [SelectOptionDict(value=u.id, label=u.name or u.id) for u in users]
+        current = self.config_entry.options.get(CONF_PEOPLE, {})
+        first = lambda name: name.strip().split(" ")[0].casefold() if name.strip() else ""
+        schema = {}
+        for person in sorted(people.values(), key=lambda p: (p.role != "parent", p.name)):
+            guess = next((u.id for u in users if u.name and first(u.name) == first(person.name)), NOBODY)
+            schema[vol.Optional(person.name, default=current.get(person.id, guess))] = SelectSelector(
+                SelectSelectorConfig(options=choices, mode=SelectSelectorMode.DROPDOWN)
+            )
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(schema))

@@ -52,6 +52,7 @@ class PointsSensor(HomeSchoolKidEntity, SensorEntity):
             "next_level_at": kid.next_level_at,
             "streak": kid.streak,
             "username": kid.username,
+            "role": kid.role,
         }
 
 
