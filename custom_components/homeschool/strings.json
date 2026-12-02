@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect HomeSchool",
+        "description": "HomeSchool's address and its integration key (INTEGRATION_API_KEY in HomeSchool's .env).",
+        "data": { "url": "Address", "api_key": "Integration key" },
+        "data_description": { "url": "For example https://school.example.org or http://192.168.1.10:5082" }
+      },
+      "reauth_confirm": {
+        "title": "HomeSchool refused the key",
+        "description": "Enter HomeSchool's current integration key.",
+        "data": { "api_key": "Integration key" }
+      }
+    },
+    "error": {
+      "cannot_connect": "HomeSchool could not be reached at that address.",
+      "invalid_auth": "HomeSchool refused the key, or its integration is switched off."
+    },
+    "abort": {
+      "already_configured": "This HomeSchool is already set up.",
+      "reauth_successful": "The new key works."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "points": { "name": "Points" },
+      "tasks_left": { "name": "Tasks left today" }
+    },
+    "todo": {
+      "tasks": { "name": "Tasks" }
+    }
+  }
+}
